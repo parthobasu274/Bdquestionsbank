@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Kalpurush', 'Noto Serif Bengali', 'Tiro Bangla', 'SolaimanLipi', Georgia, serif;
+    --font-sans: 'Kalpurush', 'Noto Serif Bengali', 'Tiro Bangla', 'SolaimanLipi', 'Noto Sans Bengali', Georgia, system-ui, serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.72;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono), var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

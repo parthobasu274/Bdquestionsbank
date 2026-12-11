@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered student or admin account profile with synced bookmarks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["student", "admin"] },
+        "bookmarks": { "type": "array", "description": "Bounded list of up to 500 bookmarked question IDs." },
+        "createdAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "bookmarks", "createdAtIso", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server/admin-managed marker granting admin privileges to a verified UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "StudyProgressRecord": {
+      "title": "StudyProgressRecord",
+      "description": "Per-student progress tracking studied topics and question practice stats.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemType": { "type": "string", "enum": ["topic", "question"] },
+        "subjectId": { "type": "string", "maxLength": 80 },
+        "chapterId": { "type": "string", "maxLength": 80 },
+        "topicId": { "type": "string", "maxLength": 80 },
+        "questionId": { "type": "string", "maxLength": 128 },
+        "studiedCount": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "lastStudiedIso": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "itemType", "subjectId", "chapterId", "topicId", "studiedCount", "correctCount", "wrongCount", "completed", "lastStudiedIso", "updatedAt"]
+    },
+    "MockTestAttempt": {
+      "title": "MockTestAttempt",
+      "description": "Per-student saved mock test attempt with topic accuracy breakdown.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "createdAtIso": { "type": "string", "maxLength": 40 },
+        "questionIds": { "type": "array", "description": "Up to 250 question IDs." },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "unansweredCount": { "type": "integer" },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "accuracyPercent": { "type": "number" },
+        "negativeMarking": { "type": "boolean" },
+        "timeSpentSeconds": { "type": "integer" },
+        "topicBreakdown": { "type": "array", "description": "Up to 120 aggregated topic performance items." },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "title", "createdAt", "createdAtIso", "questionIds", "totalQuestions", "correctCount", "wrongCount", "unansweredCount", "score", "maxScore", "accuracyPercent", "negativeMarking", "timeSpentSeconds", "savedAt"]
+    },
+    "ErrorReport": {
+      "title": "ErrorReport",
+      "description": "Student-submitted question error report and admin/AI review workflow record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionId": { "type": "string", "maxLength": 128 },
+        "questionSnapshot": { "type": "string", "maxLength": 500 },
+        "reason": { "type": "string", "maxLength": 160 },
+        "suggestedCorrection": { "type": "string", "maxLength": 500 },
+        "reporterNote": { "type": "string", "maxLength": 800 },
+        "reporterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["pending", "ai_reviewed", "resolved", "dismissed"] },
+        "adminNote": { "type": "string", "maxLength": 600 },
+        "aiReview": { "type": "object" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "reviewedTimestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "questionId", "reason", "suggestedCorrection", "reporterNote", "reporterUid", "createdAt", "status", "submittedAt"]
+    },
+    "QuestionPatch": {
+      "title": "QuestionPatch",
+      "description": "Admin-approved live override patch for an existing question.",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "chapter": { "type": "string", "maxLength": 80 },
+        "topic": { "type": "string", "maxLength": 80 },
+        "question_text": { "type": "string", "maxLength": 2000 },
+        "options": { "type": "array" },
+        "correct_answer": { "type": "string", "enum": ["ক", "খ", "গ", "ঘ"] },
+        "explanation": { "type": "string", "maxLength": 4000 },
+        "admin_review_note": { "type": "string", "maxLength": 600 },
+        "report_status": { "type": "string", "enum": ["none", "reported", "resolved", "dismissed"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["questionId", "updatedAt"]
+    },
+    "CustomQuestion": {
+      "title": "CustomQuestion",
+      "description": "Admin-added question appended to the live question bank.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "maxLength": 80 },
+        "chapter": { "type": "string", "maxLength": 80 },
+        "topic": { "type": "string", "maxLength": 80 },
+        "exam_tags": { "type": "array" },
+        "exam_year": { "type": "string", "maxLength": 20 },
+        "exam_name_or_ministry": { "type": "string", "maxLength": 160 },
+        "question_text": { "type": "string", "maxLength": 2000 },
+        "options": { "type": "array" },
+        "correct_answer": { "type": "string", "enum": ["ক", "খ", "গ", "ঘ"] },
+        "explanation": { "type": "string", "maxLength": 4000 },
+        "source_book": { "type": "string", "maxLength": 160 },
+        "report_status": { "type": "string", "enum": ["none", "reported", "resolved", "dismissed"] },
+        "admin_review_note": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "subject", "chapter", "topic", "exam_tags", "question_text", "options", "correct_answer", "createdAt"]
+    },
+    "CustomTopic": {
+      "title": "CustomTopic",
+      "description": "Admin-added topic node slotted under an existing syllabus chapter.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 80 },
+        "chapterId": { "type": "string", "maxLength": 80 },
+        "topicName": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "subjectId", "chapterId", "topicName", "createdAt"]
+    },
+    "AppGlobalSettings": {
+      "title": "AppGlobalSettings",
+      "description": "Global platform maintenance banner and notice configuration managed by admin.",
+      "type": "object",
+      "properties": {
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceNotice": { "type": "string", "maxLength": 500 },
+        "updatedAtIso": { "type": "string", "maxLength": 40 },
+        "updatedBy": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["maintenanceMode", "maintenanceNotice", "updatedAtIso", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and synced bookmarks isolated per UID."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Authorized admin UID registry."
+    },
+    "/users/{userId}/studyProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/StudyProgressRecord" },
+      "description": "Studied topics and question practice stats owned by userId."
+    },
+    "/users/{userId}/mockAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/MockTestAttempt" },
+      "description": "Saved mock test attempts and topic performance owned by userId."
+    },
+    "/errorReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ErrorReport" },
+      "description": "Question error reports submitted by authenticated users and reviewed by admins."
+    },
+    "/questionPatches/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionPatch" },
+      "description": "Live question corrections approved by verified admins."
+    },
+    "/customQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/CustomQuestion" },
+      "description": "Additional questions published by verified admins."
+    },
+    "/customTopics/{topicId}": {
+      "schema": { "$ref": "#/entities/CustomTopic" },
+      "description": "Custom syllabus sub-topics added by verified admins."
+    },
+    "/appSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppGlobalSettings" },
+      "description": "Platform global settings and maintenance banner."
+    }
+  }
+}

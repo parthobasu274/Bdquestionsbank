@@ -1,0 +1,6 @@
+{
+  "name": "প্রস্তুতি কোষ — বিসিএস ও চাকরি প্রশ্নব্যাংক",
+  "description": "বিসিএস, এনটিআরসিএ, ব্যাংক, এনএসআই ও মন্ত্রণালয় নিয়োগ পরীক্ষার অধ্যায়ভিত্তিক প্রশ্নব্যাংক, সূচিপত্র ও মক টেস্ট অ্যাপ্লিকেশন।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
